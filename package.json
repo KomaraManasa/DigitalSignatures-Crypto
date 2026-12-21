@@ -1,0 +1,22 @@
+{
+  "name": "digital-signature-blockchain",
+  "version": "1.0.0",
+  "description": "Demonstration of Digital Signatures and Cryptography in Blockchain using Node.js crypto module",
+  "main": "demo.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "cli": "node demo.js",
+    "test": "node demo.js"
+  },
+  "keywords": [
+    "blockchain",
+    "cryptography",
+    "digital-signature",
+    "ecdsa",
+    "secp256k1",
+    "sha256"
+  ],
+  "author": "",
+  "license": "ISC"
+}

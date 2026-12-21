@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Signature & Cryptography Blockchain Explorer</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- TOP HEADER BAR -->
+    <header class="navbar">
+      <div class="brand">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <h1>Digital Signature & Cryptography</h1>
+          <p class="subtitle">Blockchain Technology (BCT) Interactive Demonstration</p>
+        </div>
+      </div>
+      <div class="status-bar">
+        <div class="chain-badge" id="chain-status-badge">
+          <span class="status-dot pulsing" id="status-dot"></span>
+          <span id="status-text">Checking Chain Status...</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btn-reset-chain">🔄 Reset Chain</button>
+      </div>
+    </header>
+
+    <!-- ALERT BANNER FOR DETECTED ATTACKS -->
+    <div id="alert-banner" class="alert-banner hidden">
+      <div class="alert-icon">⚠️</div>
+      <div class="alert-content">
+        <strong id="alert-title">SECURITY BREAK: Chain Invalid!</strong>
+        <p id="alert-message">Data tampering or unauthorized signature detected.</p>
+      </div>
+    </div>
+
+    <!-- MAIN DASHBOARD CONTENT -->
+    <main class="dashboard-grid">
+      
+      <!-- COLUMN 1: WALLET MANAGER -->
+      <section class="card glass-card">
+        <div class="card-header">
+          <h2>🔑 Wallet & Key Pair Generator</h2>
+          <span class="badge-tech">ECDSA secp256k1</span>
+        </div>
+        <p class="card-desc">Asymmetric cryptography generates a secret Private Key for signing and a public Public Key for identity verification.</p>
+        
+        <div class="wallet-create-box">
+          <input type="text" id="new-wallet-name" placeholder="Enter Wallet Name (e.g. Alice)" class="input-field">
+          <button class="btn btn-primary" id="btn-create-wallet">+ Generate Keypair</button>
+        </div>
+
+        <div class="wallet-list-container" id="wallet-list">
+          <!-- Dynamic Wallet Cards inserted via JS -->
+        </div>
+      </section>
+
+      <!-- COLUMN 2: TRANSACTION SIGNER & MINER -->
+      <section class="card glass-card">
+        <div class="card-header">
+          <h2>✍️ Transaction Signer & Miner</h2>
+          <span class="badge-tech">SHA-256 + Sign</span>
+        </div>
+        <p class="card-desc">Create a value transfer payload, hash it, sign it with a private key, and broadcast it to the blockchain.</p>
+        
+        <form id="tx-form" onsubmit="return false;">
+          <div class="form-group">
+            <label>From (Sender Address)</label>
+            <select id="tx-sender" class="input-field"></select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>To (Recipient Address)</label>
+              <select id="tx-recipient" class="input-field"></select>
+            </div>
+            <div class="form-group">
+              <label>Amount (Coins)</label>
+              <input type="number" id="tx-amount" value="10" min="1" class="input-field">
+            </div>
+          </div>
+
+          <div class="form-group highlight-group">
+            <label class="label-forgery">
+              <span>Key Used for Signing Signature</span>
+              <span class="tooltip-icon" title="Selecting a key other than sender's key will simulate a Signature Forgery Attack!">❓ Forgery Mode</span>
+            </label>
+            <select id="tx-signer" class="input-field input-signer"></select>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-info" id="btn-sign-only">🔍 Sign & Verify</button>
+            <button class="btn btn-success" id="btn-mine-block">⛏️ Mine & Add Block</button>
+          </div>
+        </form>
+
+        <!-- LIVE SIGNATURE INSPECTOR -->
+        <div id="signature-inspector" class="signature-box hidden">
+          <div class="sig-header">
+            <span>Cryptographic Signature Output:</span>
+            <span id="sig-valid-badge" class="badge-valid">VALID</span>
+          </div>
+          <div class="sig-details">
+            <div><strong>SHA-256 Hash Digest:</strong> <code id="sig-hash-digest">...</code></div>
+            <div><strong>ECDSA Signature (Hex):</strong> <code id="sig-hex-output">...</code></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMN 3: ATTACK SIMULATION PLAYGROUND -->
+      <section class="card glass-card">
+        <div class="card-header">
+          <h2>🧪 Security Attack Playground</h2>
+          <span class="badge-tech">Viva Live Demos</span>
+        </div>
+        <p class="card-desc">Test real-time cryptographic defenses against malicious attacks with one click:</p>
+        
+        <div class="attack-buttons-grid">
+          <div class="attack-card" id="attack-tamper-card">
+            <div class="attack-title">
+              <span>💥 Attack Demo 1: Data Tampering</span>
+            </div>
+            <p>Mutates a transaction amount stored in Block #1 from 10 to 1000 coins. Demonstrates how hash integrity breaks signature verification.</p>
+            <button class="btn btn-warning btn-block" id="btn-demo-tamper">Simulate Data Tamper</button>
+          </div>
+
+          <div class="attack-card" id="attack-forgery-card">
+            <div class="attack-title">
+              <span>🕵️ Attack Demo 2: Signature Forgery</span>
+            </div>
+            <p>Mahesh tries to spend Rekha's coins by creating a transaction from Rekha's public key but signing with Mahesh's private key.</p>
+            <button class="btn btn-danger btn-block" id="btn-demo-forgery">Simulate Signature Forgery</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BLOCKCHAIN EXPLORER SECTION -->
+    <section class="blockchain-section card glass-card">
+      <div class="card-header">
+        <div>
+          <h2>🔗 Live Blockchain Explorer</h2>
+          <p class="card-desc">Blocks are linked sequentially via SHA-256 hashes. Each transaction contains a verified ECDSA signature.</p>
+        </div>
+        <div class="chain-metrics">
+          <span class="metric-pill">Blocks: <strong id="metric-block-count">0</strong></span>
+          <span class="metric-pill">Status: <strong id="metric-chain-valid">VALID</strong></span>
+        </div>
+      </div>
+
+      <div class="blocks-horizontal-scroll" id="blocks-container">
+        <!-- Dynamic Block cards appended here -->
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <p>Digital Signature & Cryptography Project • Built with Node.js Built-in <code>crypto</code> Module • BCT Course</p>
+    </footer>
+  </div>
+
+  <!-- KEY VIEW MODAL -->
+  <div id="key-modal" class="modal hidden">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Wallet Key Inspector</h3>
+        <button class="btn-close" id="btn-close-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label>Public Key (SPKI PEM):</label>
+        <textarea id="modal-public-key" readonly class="code-area"></textarea>
+
+        <label>Private Key (PKCS#8 PEM - KEEP SECRET!):</label>
+        <textarea id="modal-private-key" readonly class="code-area code-secret"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
